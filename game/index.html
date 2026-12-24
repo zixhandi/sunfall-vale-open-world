@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunfall Vale — a tiny open world</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #1d2b3a;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    overflow: hidden;
+  }
+  #stage { position: relative; width: min(100vw, 160vh); line-height: 0; }
+  #game { width: 100%; height: auto; display: block; border-radius: 6px; touch-action: none; cursor: pointer; }
+  .bar {
+    position: absolute; left: 0; right: 0; bottom: 108px;
+    display: flex; justify-content: center; line-height: normal;
+    pointer-events: none;
+  }
+  .bar button {
+    pointer-events: auto; cursor: pointer;
+    font: bold 21px "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    color: #17301f; background: #ffd166;
+    border: 3px solid #b8860b; border-radius: 999px;
+    padding: 13px 38px; box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  }
+  .bar button:hover { background: #ffdf8e; }
+  body.shot .bar { display: none; }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Sunfall Vale open world game">
+  <canvas id="game" width="1280" height="800"></canvas>
+  <div class="bar">
+    <button id="btn-start" type="button">▶ Start exploring Sunfall Vale</button>
+  </div>
+</div>
+<script src="src/world.js"></script>
+<script src="src/quests.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/landmarks.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/map.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
