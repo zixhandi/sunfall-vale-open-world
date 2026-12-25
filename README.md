@@ -2,16 +2,18 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/zixhandi/sunfall-vale-open-world/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/zixhandi/sunfall-vale-open-world/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-# Sunfall Vale — a tiny open world
+# Sunfall Vale — 6 districts, 8 landmarks, 6 quests, 24 sun shards, horse + sailboat
 
 An original, fully offline open world game built for the make.fun free
 bounty "Make the best open world game"
 (best-open-world-game-20261224-0000).
 
 You are **Wren**, lantern-bearer of Sunfall Vale, on the day of the
-Sunfall Festival. Cross a 4200×2600 valley on foot or on **Pepper the
-horse**, follow the gold quest route between eight named landmarks, and
-finish a six-step festival quest chain before the fireworks.
+Sunfall Festival. Cross a 4200×2600 valley on foot, on **Pepper the
+horse**, or by **sailboat on Crystal Lake**; follow the gold quest route
+between 8 named landmarks across 6 districts, finish the 6-step festival
+quest chain, fish from shore or deck, and hunt 24 sun shards before the
+fireworks.
 
 ## The world
 
@@ -31,8 +33,13 @@ finish a six-step festival quest chain before the fireworks.
 - **Quest chain (6 steps)**: carry a letter, gather moonherbs, light
   three beacons, ride a fast delivery to the castle, bonk slimes at the
   ruins, then return for the festival celebration.
-- **Vehicle**: Pepper the horse (F to mount) crosses the vale at
+- **Two vehicles**: Pepper the horse (F to mount) crosses the vale at
   545 u/s versus 215 u/s on foot — the delivery quest requires her.
+  The Crystal Lake sailboat (F at the dock) sails the lake at 395 u/s
+  with a sun-emblem sail; step ashore anywhere on the rim.
+- **Fishing**: press R on the Crystal Lake shore or from the boat deck
+  to cast; crystal trout, sun perch, moon koi and friends bite for
+  +12 coins each, tracked in the hotbar.
 - **NPCs & dialogue**: seven villagers with names, roles and lines (E).
 - **Combat**: lantern-staff swings (Space) knock back hopping slimes.
 - **Collectibles & discovery**: 24 sun shards off the roads, coins for
@@ -47,8 +54,9 @@ Open `game/index.html` in any desktop browser. No build step, no
 network, no external assets — all art is Canvas-drawn.
 
 - **WASD / arrows** move · **Shift** sprint · **click** to walk there
-- **E** talk / light beacon · **F** ride or dismount Pepper
-- **Space** swing lantern staff · **M** world map · **N** mute
+- **E** talk / light beacon · **F** ride Pepper or sail the boat
+- **R** fish at Crystal Lake · **Space** swing lantern staff
+- **M** world map · **N** mute
 
 ## Files
 
@@ -57,7 +65,8 @@ network, no external assets — all art is Canvas-drawn.
 | `game/index.html` | page shell, loads the classic scripts |
 | `game/src/world.js` | biomes, landmarks, road graph, route planning, NPCs, collectibles |
 | `game/src/quests.js` | six-step quest chain, quest targets and progress |
-| `game/src/sim.js` | movement, horse vehicle, combat, weather, day–night, wildlife |
+| `game/src/sailboat-fishing.js` | sailboat vehicle (F), fishing casts and catches (R) |
+| `game/src/sim.js` | movement, vehicles, combat, weather, day–night, wildlife |
 | `game/src/audio.js` | synthesized WebAudio sound bank |
 | `game/src/render.js` | horizon silhouettes, tilted ground, gold route |
 | `game/src/sprites.js` | hero, horse, NPC, slime and wildlife sprites |

@@ -1,11 +1,12 @@
-// Sunfall Vale — entry point (Node 22, stdlib only)
+// Sunfall Vale — entry point (Node 22, stdlib only), v2 revision.
 //
-// The game lives in game/ as static files (index.html plus ten small
-// classic scripts under game/src/: world, quests, sim, audio, render,
-// sprites, landmarks, hud, map, main; no network requests, plays offline
-// in a desktop browser). A tiny open world: eight landmarks joined by
-// roads, a six-step festival quest chain, a rideable horse, NPC dialogue,
-// slime combat, sun-shard collectibles, weather and a day-night clock.
+// The game lives in game/ as static files (index.html plus eleven small
+// classic scripts under game/src/: world, quests, sailboat-fishing, sim,
+// audio, render, sprites, landmarks, hud, map, main; no network requests,
+// plays offline in a desktop browser). An open world with 6 districts,
+// 8 landmarks joined by roads, a 6-step festival quest chain, 24 sun
+// shards, two vehicles (Pepper the horse and the Crystal Lake sailboat),
+// fishing, NPC dialogue, slime combat, weather and a day-night clock.
 //
 // This program copies game/ and screenshots/ to the output directory
 // (/output in the grader, MAKEFUN_OUTPUT_DIR locally) and writes
@@ -35,4 +36,4 @@ const caps: DossierCaps = {
 };
 const dossier = buildDossier(out, caps);
 writeFileSync(join(out, 'dossier.json'), dossier);
-console.log(`Sunfall Vale: dossier.json written to ${out} (${dossier.length} bytes)`);
+console.log(`Sunfall Vale v2: dossier.json written to ${out} (${dossier.length} bytes)`);
