@@ -18,6 +18,11 @@ function drawWorldMap(ctx, state) {
   ctx.fillStyle = '#3fb6e8';
   ctx.beginPath(); ctx.ellipse(mx + lake.x / WORLD_W * mw, my + lake.y / WORLD_H * mh, 74, 44, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.stroke();
+  // Sailboat waiting at the Crystal Lake dock.
+  var bpx = mx + state.boat.x / WORLD_W * mw, bpy = my + state.boat.y / WORLD_H * mh;
+  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bpx, bpy - 20); ctx.lineTo(bpx + 13, bpy + 6); ctx.lineTo(bpx - 13, bpy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#a9713f'; ctx.fillRect(bpx - 15, bpy + 6, 30, 6);
   ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2.2;
   [[-38, -14, 17], [6, 8, 22], [40, -18, 13], [-12, 22, 12]].forEach(function (rp) {
     var lpx = mx + lake.x / WORLD_W * mw + rp[0], lpy = my + lake.y / WORLD_H * mh + rp[1];
@@ -93,13 +98,13 @@ function drawWorldMap(ctx, state) {
   ctx.fillStyle = '#a81c3c'; ctx.fillText('YOU', px2, py2 - 25);
   ctx.restore();
   ctx.fillStyle = '#4a3410'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('Sunfall Vale — World Map', mx, my - 18);
+  ctx.fillText('Sunfall Vale — 6 districts · 8 landmarks', mx, my - 18);
   ctx.textAlign = 'right'; ctx.font = 'bold 17px sans-serif';
   var q = questStep(state);
   ctx.fillText(q ? 'Quest: ' + q.title + '  ·  gold dashes = your route' : 'Festival complete — free roam', mx + mw, my - 18);
   // Legend along the bottom edge.
   ctx.textAlign = 'left'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#5a4218';
-  ctx.fillText('Legend:  tan line = road    gold dashes = quest route    ! = quest target    pink dot = you    M / Esc = close map', mx, my + mh + 38);
+  ctx.fillText('Legend:  tan = road    gold dashes = quest route    ! = target    pink = you    sailboat at Crystal Lake (F)    fish (R)    M / Esc = close', mx, my + mh + 38);
 }
 // Tiny trees, pines, peaks, dunes and flower specks so the parchment
 // reads as a lived-in world, seeded to match every visit.
@@ -200,7 +205,7 @@ function drawMapIcon(ctx, kind, x, y) {
 // Compose one full frame: horizon, ground, route, world, HUD or map.
 function drawFrame(ctx, state, opts) {
   opts = opts || {};
-  var cam = opts.cam || { x: state.player.x, y: state.player.y };
+  var cam = opts.cam || state.shotCam || { x: state.player.x, y: state.player.y };
   cam.x = Math.max(560, Math.min(WORLD_W - 560, cam.x));
   cam.y = Math.max(330, Math.min(WORLD_H - 360, cam.y));
   var v = viewTransform(cam);
@@ -259,8 +264,13 @@ function drawFrame(ctx, state, opts) {
   state.wildlife.forEach(function (w) {
     drawables.push({ y: w.y, fn: function () { drawWildlife(ctx, w, v.x(w.x), v.y(w.y), state.t); } });
   });
+  var questNpcId = null;
+  var qStep = questStep(state);
+  if (qStep && qStep.kind === 'talk') questNpcId = qStep.npc;
   state.npcs.forEach(function (n) {
-    var npcNear = Math.hypot(n.x - state.player.x, n.y - state.player.y) < 560;
+    // Only the quest NPC (and anyone very close) keeps a name plate:
+    // fewer labels, readable when the cover shrinks to a contact sheet.
+    var npcNear = n.id === questNpcId || Math.hypot(n.x - state.player.x, n.y - state.player.y) < 300;
     drawables.push({ y: n.y, fn: function () { drawNpc(ctx, n, v.x(n.x), v.y(n.y), state.t, npcNear); } });
   });
   state.slimes.forEach(function (s) {
@@ -270,22 +280,36 @@ function drawFrame(ctx, state, opts) {
   if (!p.riding) {
     drawables.push({ y: state.horse.y, fn: function () {
       drawHorse(ctx, v.x(state.horse.x), v.y(state.horse.y), state.horse.dir, false, state.t, Math.sin(state.horse.graze * 0.7) > 0.2);
-      namePlate(ctx, 'Pepper', v.x(state.horse.x), v.y(state.horse.y) - 108, '#ffe9a8');
+      if (Math.hypot(state.horse.x - p.x, state.horse.y - p.y) < 720) {
+        namePlate(ctx, 'Pepper', v.x(state.horse.x), v.y(state.horse.y) - 128, '#ffe9a8');
+      }
+    } });
+  }
+  if (!p.sailing) {
+    drawables.push({ y: state.boat.y, fn: function () {
+      drawSailboat(ctx, v.x(state.boat.x), v.y(state.boat.y), state.boat.dir, state.t, false);
+      if (Math.hypot(state.boat.x - p.x, state.boat.y - p.y) < 560) {
+        namePlate(ctx, 'Sailboat (F)', v.x(state.boat.x), v.y(state.boat.y) - 188, '#b8f0ff');
+      }
     } });
   }
   drawables.push({ y: p.y + 2, fn: function () {
-    if (p.riding) {
+    if (p.sailing) {
+      drawSailboat(ctx, v.x(p.x), v.y(p.y), p.dir, state.t, p.moving);
+      drawHero(ctx, v.x(p.x) - p.dir * 16, v.y(p.y) - 18, p.dir, false, state.t, p.swing, true);
+    } else if (p.riding) {
       drawHorse(ctx, v.x(p.x), v.y(p.y), p.dir, p.moving, state.t, false);
-      drawHero(ctx, v.x(p.x) - p.dir * 4, v.y(p.y) - 62, p.dir, false, state.t, p.swing, true);
+      drawHero(ctx, v.x(p.x) - p.dir * 4, v.y(p.y) - 76, p.dir, false, state.t, p.swing, true);
     } else {
       drawHero(ctx, v.x(p.x), v.y(p.y), p.dir, p.moving, state.t, p.swing, false);
     }
-    namePlate(ctx, 'Wren (you)', v.x(p.x), v.y(p.y) - (p.riding ? 196 : 128), '#ffffff');
+    namePlate(ctx, 'Wren (you)', v.x(p.x), v.y(p.y) - (p.sailing ? 238 : p.riding ? 238 : 168), '#ffffff');
   } });
   drawables.sort(function (a, b) { return a.y - b.y; });
   drawables.forEach(function (d) { d.fn(); });
   // Guidance overlay: gold route + horizon names above the scenery.
   routeInfo = drawRoute(ctx, state, v);
+  drawFishingCast(ctx, state, v);
   drawHorizonLabels(ctx);
   // Particles, weather, day-night wash, festival fireworks.
   state.particles.forEach(function (pt) {
@@ -313,7 +337,7 @@ function drawFrame(ctx, state, opts) {
   drawForeground(ctx, cam);
   if (state.festival) drawFireworks(ctx, state);
   var vig = ctx.createRadialGradient(640, 420, 420, 640, 420, 860);
-  vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(30,20,40,0.20)');
+  vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(30,20,40,0.30)');
   ctx.fillStyle = vig; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   if (opts.mapOpen) { drawWorldMap(ctx, state); return; }
   drawPlates(ctx);
@@ -328,7 +352,7 @@ function drawFrame(ctx, state, opts) {
 function drawForeground(ctx, cam) {
   for (var i = 0; i < 26; i++) {
     var fx = i * 52 + ((Math.floor(cam.x / 52) + i * 7) % 23);
-    if (fx > 430 && fx < 860) continue; // keep the hotbar clear
+    if (fx > 380 && fx < 910) continue; // keep the hotbar clear
     var n = Math.sin((i + Math.floor(cam.x / 52)) * 91.7) * 43758.5453;
     var r = n - Math.floor(n);
     var h = 36 + r * 42;

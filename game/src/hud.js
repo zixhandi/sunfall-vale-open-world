@@ -1,4 +1,4 @@
-// Sunfall Vale — HUD: quest panel, minimap with gold route, hearts,
+// Sunfall Vale — HUD: quest panel with world counts, minimap with gold route, hearts,
 // hotbar, dialogue, banner, and the full parchment world map (M key).
 'use strict';
 function panel(ctx, x, y, w, h, alpha) {
@@ -10,14 +10,14 @@ function panel(ctx, x, y, w, h, alpha) {
 function drawQuestPanel(ctx, state, routeInfo) {
   panel(ctx, 18, 16, 372, 118);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffd94d'; ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('SUNFALL VALE — a tiny open world', 36, 42);
+  ctx.fillStyle = '#ffd94d'; ctx.font = 'bold 14.5px sans-serif';
+  ctx.fillText('SUNFALL VALE · 6 districts · 8 landmarks', 36, 42);
   var q = questStep(state);
   if (!q) {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 21px sans-serif';
     ctx.fillText('Festival complete — free roam!', 36, 74);
     ctx.font = '16px sans-serif'; ctx.fillStyle = '#cfe8d8';
-    ctx.fillText('Find all 24 sun shards. Press M for the map.', 36, 100);
+    ctx.fillText('Sail Crystal Lake · fish (R) · map (M)', 36, 100);
     return;
   }
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif';
@@ -84,6 +84,10 @@ function drawMinimap(ctx, state, routePts) {
     ctx.strokeStyle = '#5a3a00'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(px, py, 4.4, 0, 7); ctx.fill(); ctx.stroke();
   });
+  // Sailboat marker on Crystal Lake.
+  var bx = mx + state.boat.x / WORLD_W * mw, by = my + state.boat.y / WORLD_H * mh;
+  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(bx, by - 8); ctx.lineTo(bx + 6, by + 4); ctx.lineTo(bx - 6, by + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
   var target = questTarget(state);
   if (target) {
     var tx = mx + target.x / WORLD_W * mw, ty = my + target.y / WORLD_H * mh;
@@ -111,7 +115,7 @@ function drawStatusBar(ctx, state) {
   ctx.fillStyle = 'rgba(255,255,255,0.22)'; roundRect(ctx, 34, VIEW_H - 50, 180, 13, 6); ctx.fill();
   ctx.fillStyle = '#7ed957'; roundRect(ctx, 34, VIEW_H - 50, 180 * p.stamina / 100, 13, 6); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(p.riding ? 'Riding Pepper' : 'Stamina', 224, VIEW_H - 39);
+  ctx.fillText(p.sailing ? 'Sailing' : p.riding ? 'Riding' : 'Stamina', 230, VIEW_H - 39);
   ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(46, VIEW_H - 28, 9, 0, 7); ctx.fill();
   ctx.fillStyle = '#5a3a00'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('c', 46, VIEW_H - 24);
@@ -125,10 +129,11 @@ function drawStatusBar(ctx, state) {
     { label: 'Letter', key: 'Quest', draw: 'letter' },
     { label: 'Herbs ' + state.herbs, key: 'Gather', draw: 'herb' },
     { label: 'Shards', key: state.shards + '/24', draw: 'shard' },
-    { label: 'Map', key: 'M', draw: 'map' }
+    { label: 'Sailboat', key: 'F at lake', draw: 'boat' },
+    { label: 'Fish ' + state.fish, key: 'R at lake', draw: 'fish' }
   ];
   items.forEach(function (it, idx) {
-    var hx = VIEW_W / 2 - 190 + idx * 78, hy = VIEW_H - 92;
+    var hx = VIEW_W / 2 - 229 + idx * 78, hy = VIEW_H - 92;
     panel(ctx, hx, hy, 68, 76, 0.72);
     drawHotbarIcon(ctx, it.draw, hx + 34, hy + 30);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
@@ -171,6 +176,24 @@ function drawHotbarIcon(ctx, kind, x, y) {
     ctx.beginPath(); ctx.moveTo(x, y - 17); ctx.lineTo(x + 9, y); ctx.lineTo(x, y + 17); ctx.lineTo(x - 9, y); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#fff3b0';
     ctx.beginPath(); ctx.moveTo(x, y - 17); ctx.lineTo(x + 9, y); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
+  } else if (kind === 'boat') {
+    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(x, y - 18); ctx.stroke();
+    ctx.fillStyle = '#fffaf0';
+    ctx.beginPath(); ctx.moveTo(x + 2, y - 17); ctx.quadraticCurveTo(x + 17, y - 6, x + 14, y + 5); ctx.lineTo(x + 2, y + 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#17a398';
+    ctx.beginPath(); ctx.moveTo(x - 2, y - 15); ctx.quadraticCurveTo(x - 14, y - 5, x - 13, y + 5); ctx.lineTo(x - 2, y + 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a9713f';
+    ctx.beginPath(); ctx.moveTo(x - 19, y + 8); ctx.lineTo(x + 19, y + 8); ctx.quadraticCurveTo(x + 12, y + 17, x, y + 17); ctx.quadraticCurveTo(x - 12, y + 17, x - 19, y + 8); ctx.fill();
+    ctx.fillStyle = '#c93b4a'; ctx.fillRect(x - 19, y + 8, 38, 3.4);
+  } else if (kind === 'fish') {
+    ctx.fillStyle = '#3fb6e8';
+    ctx.beginPath(); ctx.ellipse(x - 2, y, 16, 9, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.lineTo(x + 22, y - 10); ctx.lineTo(x + 22, y + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 10, y - 2, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#17301f'; ctx.beginPath(); ctx.arc(x - 10, y - 2, 1.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x - 4, y, 7, -1, 1); ctx.stroke();
   } else {
     ctx.fillStyle = '#f2e2b8'; roundRect(ctx, x - 16, y - 12, 32, 24, 3); ctx.fill();
     ctx.strokeStyle = '#c93b4a'; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
@@ -213,7 +236,5 @@ function drawBannerAndDialogue(ctx, state) {
     panel(ctx, VIEW_W / 2 - tw / 2, VIEW_H - 168, tw, 42, 0.85);
     ctx.fillStyle = '#fff'; ctx.fillText(near.label, VIEW_W / 2, VIEW_H - 141);
   }
-  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText('WASD move · Shift sprint · E talk · F ride · Space bonk · M map · click to walk', VIEW_W - 20, VIEW_H - 106);
   ctx.textAlign = 'left';
 }

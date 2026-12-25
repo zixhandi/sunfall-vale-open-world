@@ -49,6 +49,11 @@ function drawHorizon(ctx, state, cam) {
   mountainLayer(ctx, cam.x * 0.03, HORIZON_Y, 128, 'rgba(120,130,190,0.42)', 3);
   mountainLayer(ctx, cam.x * 0.055, HORIZON_Y + 2, 96, 'rgba(96,110,168,0.58)', 7);
   mountainLayer(ctx, cam.x * 0.105, HORIZON_Y + 5, 62, 'rgba(64,92,116,0.85)', 11);
+  // Warm haze where sky meets ground: depth cue for the horizon.
+  var haze = ctx.createLinearGradient(0, HORIZON_Y - 46, 0, HORIZON_Y + 34);
+  haze.addColorStop(0, 'rgba(255,220,170,0)'); haze.addColorStop(0.72, 'rgba(255,220,170,0.30)');
+  haze.addColorStop(1, 'rgba(255,220,170,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0, HORIZON_Y - 46, VIEW_W, 80);
   // Distant landmark silhouettes on the horizon. Ember Castle and
   // Dragonspire always anchor the skyline; labels go to the nearest
   // few that fit without overlapping each other or the minimap.
@@ -168,6 +173,16 @@ function drawGround(ctx, state, cam, v) {
   var wg = ctx.createRadialGradient(lx - 60, ly - 40, 30, lx, ly, 300);
   wg.addColorStop(0, '#9fe8ff'); wg.addColorStop(0.6, '#3fb6e8'); wg.addColorStop(1, '#1d7fc4');
   ctx.fillStyle = wg; ctx.beginPath(); ctx.ellipse(lx, ly, 282, 154, 0, 0, 7); ctx.fill();
+  // Sun glints dancing on the water.
+  ctx.fillStyle = 'rgba(255,246,190,0.85)';
+  for (var gi = 0; gi < 26; gi++) {
+    var gx2 = lx - 240 + ((gi * 97 + Math.floor(state.t * 14)) % 480);
+    var gy2 = ly - 118 + ((gi * 61) % 236);
+    var gdx = (gx2 - lx) / 270, gdy = (gy2 - ly) / 146;
+    if (gdx * gdx + gdy * gdy < 0.92) {
+      ctx.beginPath(); ctx.ellipse(gx2, gy2, 7 + (gi % 3) * 4, 2.2, 0, 0, 7); ctx.fill();
+    }
+  }
   ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
   for (var i = 0; i < 6; i++) {
     var rx = lx - 190 + i * 72 + Math.sin(state.t * 1.4 + i) * 8, ry = ly - 66 + (i % 3) * 58;

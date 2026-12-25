@@ -1,4 +1,4 @@
-// Sunfall Vale — boot, keyboard/mouse input, game loop, screenshot poses.
+// Sunfall Vale — boot, keyboard/mouse input (F ride/sail, R fish), game loop, screenshot poses.
 // ?shot=cover|map|ride|finale freezes a real simulated moment for renders.
 'use strict';
 var SunfallVale = (function () {
@@ -12,7 +12,7 @@ var SunfallVale = (function () {
     var input = {
       mx: mx, my: my,
       sprint: !!(keys.ShiftLeft || keys.ShiftRight),
-      interact: !!pressed.KeyE, attack: !!pressed.Space, ride: !!pressed.KeyF
+      interact: !!pressed.KeyE, attack: !!pressed.Space, ride: !!pressed.KeyF, fish: !!pressed.KeyR
     };
     pressed = {};
     return input;
@@ -26,6 +26,9 @@ var SunfallVale = (function () {
       else if (e.type === 'slime') SoundBank.bonk();
       else if (e.type === 'talk') SoundBank.talk();
       else if (e.type === 'horse') SoundBank.horse();
+      else if (e.type === 'boat') SoundBank.boat();
+      else if (e.type === 'cast') SoundBank.cast();
+      else if (e.type === 'fish') SoundBank.fish();
       else if (e.type === 'hurt') SoundBank.hurt();
       else if (e.type === 'festival') SoundBank.festival();
     });
@@ -80,6 +83,8 @@ var SunfallVale = (function () {
       state.player.x = 1194; state.player.y = 1412; state.player.dir = 1;
       state.horse.x = 1246; state.horse.y = 1566; state.horse.dir = 1;
       run({ mx: 0.55, my: -0.28, sprint: false }, 46);
+      state.horse.graze = 4.5; // head up, not grazing, for the cover
+      state.shotCam = { x: state.player.x + 34, y: state.player.y - 54 };
       state.banner = null; state.dialogue = null;
     } else if (name === 'map') {
       state.clock = 10.2; state.weather = 'clear'; state.weatherT = 999;
@@ -93,11 +98,12 @@ var SunfallVale = (function () {
       state.beacons = { 'b-village': true, 'b-windmill': true, 'b-light': true }; state.beaconsLit = 3;
       // Letter, herbs and beacons done: four landmarks discovered so far.
       state.visited = { village: true, windmill: true, lake: true, lighthouse: true };
-      state.discovered = 4; state.herbs = 3; state.coins = 148; state.shards = 6;
+      state.discovered = 4; state.herbs = 3; state.coins = 148; state.shards = 6; state.fish = 3;
       state.player.x = 2630; state.player.y = 1148;
       state.horse.x = state.player.x; state.horse.y = state.player.y;
       state.player.riding = true; state.player.dir = 1;
       run({ mx: 0.92, my: -0.39, sprint: false }, 54);
+      state.shotCam = { x: state.player.x + 132, y: state.player.y - 42 };
       state.banner = null;
     } else if (name === 'finale') {
       state.clock = 20.35; state.weather = 'clear'; state.weatherT = 999;
@@ -107,12 +113,14 @@ var SunfallVale = (function () {
       state.visited = { village: true, windmill: true, lake: true, grove: true,
                         ruins: true, castle: true, lighthouse: true };
       state.discovered = 7; state.herbs = 3;
-      state.shards = 17; state.coins = 342;
+      state.shards = 17; state.coins = 342; state.fish = 5;
       state.player.x = 900; state.player.y = 1615; state.player.dir = 1;
       state.horse.x = 1132; state.horse.y = 1686; state.horse.dir = -1;
       state.banner = 'The Sunfall Festival begins!';
       state.bannerT = 99;
       run({ mx: 0, my: 0 }, 132);
+      state.horse.graze = 4.5;
+      state.shotCam = { x: state.player.x + 44, y: state.player.y - 34 };
       state.bannerT = 99;
     }
     started = true;

@@ -1,13 +1,14 @@
-// Sunfall Vale — simulation: movement, horse vehicle, combat, weather,
+// Sunfall Vale — simulation: movement, horse + sailboat vehicles, fishing, combat, weather,
 // day-night clock, wildlife, collectibles and quest interactions.
 // Pure logic (no DOM) so the maker can play the whole game headlessly.
 'use strict';
-var WALK_SPEED = 215, SPRINT_SPEED = 315, HORSE_SPEED = 545;
+var WALK_SPEED = 215, SPRINT_SPEED = 315, HORSE_SPEED = 545; // SAIL_SPEED in sailboat-fishing.js
 
 function newGame() {
   var state = {
     t: 0, clock: 17.4, weather: 'clear', weatherT: 0,
-    player: { x: 880, y: 1580, vx: 0, vy: 0, dir: 1, moving: false, hp: 6, stamina: 100, riding: false, swing: 0, hurt: 0 },
+    player: { x: 880, y: 1580, vx: 0, vy: 0, dir: 1, moving: false, hp: 6, stamina: 100, riding: false, sailing: false, swing: 0, hurt: 0 },
+    boat: { x: BOAT_DOCK.x, y: BOAT_DOCK.y, dir: 1 }, fish: 0, fishing: { phase: 'idle', t: 0, bobX: 0, bobY: 0 },
     horse: { x: 985, y: 1635, dir: -1, graze: 0 },
     coins: 12, shards: 0, herbs: 0, questIndex: 0,
     beacons: {}, beaconsLit: 0, slimesBonked: 0, festival: false,
@@ -44,7 +45,11 @@ function nearestInteractable(state) {
     if (d < bd) { bd = d; best = { kind: 'beacon', beacon: b, label: 'E — Light the ' + b.name }; }
   });
   var hd = dist2(p.x, p.y, state.horse.x, state.horse.y);
-  if (!p.riding && hd < 110 * 110 && hd < bd + 4000) best = { kind: 'horse', label: 'F — Ride Pepper the horse' };
+  if (!p.riding && !p.sailing && hd < 110 * 110 && hd < bd + 4000) best = { kind: 'horse', label: 'F — Ride Pepper the horse' };
+  var bdock = dist2(p.x, p.y, state.boat.x, state.boat.y);
+  if (p.sailing) best = { kind: 'boat', label: 'F — Step ashore · R — Fish from the deck' };
+  else if (!p.riding && bdock < 150 * 150) best = { kind: 'boat', label: 'F — Sail the Crystal Lake boat · R — Fish' };
+  else if (canFishAt(p.x, p.y) && state.fishing.phase === 'idle') best = { kind: 'fish', label: 'R — Cast a fishing line' };
   return best;
 }
 function talkTo(state, npc, events) {
@@ -131,7 +136,7 @@ function updateGame(state, dt, input) {
   }
   var mag = Math.hypot(mx, my);
   if (mag > 1) { mx /= mag; my /= mag; mag = 1; }
-  var speed = p.riding ? HORSE_SPEED : (input.sprint && p.stamina > 1 ? SPRINT_SPEED : WALK_SPEED);
+  var speed = p.sailing ? SAIL_SPEED : p.riding ? HORSE_SPEED : (input.sprint && p.stamina > 1 ? SPRINT_SPEED : WALK_SPEED);
   if (!p.riding && input.sprint && mag > 0) p.stamina = Math.max(0, p.stamina - dt * 26);
   else p.stamina = Math.min(100, p.stamina + dt * 16);
   p.moving = mag > 0.05;
@@ -141,8 +146,11 @@ function updateGame(state, dt, input) {
   if (mx) p.dir = mx > 0 ? 1 : -1;
   if (p.riding) { state.horse.x = p.x; state.horse.y = p.y + 6; state.horse.dir = p.dir; }
   else state.horse.graze += dt;
+  if (p.sailing) clampToLake(state);
+  updateFishing(state, dt, events);
 
-  if (input.ride) toggleHorse(state, events);
+  if (input.ride && !toggleSailboat(state, events)) toggleHorse(state, events);
+  if (input.fish) castFishingLine(state, events);
   if (input.attack) swingStaff(state, events);
   if (input.interact) {
     var near = nearestInteractable(state);
@@ -207,7 +215,7 @@ function updateGame(state, dt, input) {
     return pt.life > 0;
   });
   events.forEach(function (e) {
-    if (e.text && (e.type === 'quest' || e.type === 'festival' || e.type === 'discover')) {
+    if (e.text && (e.type === 'quest' || e.type === 'festival' || e.type === 'discover' || e.type === 'fish' || e.type === 'boat')) {
       state.banner = e.text; state.bannerT = 3.4;
     }
   });

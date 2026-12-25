@@ -31,6 +31,9 @@ var SoundBank = (function () {
     bonk: function () { tone(220, 0.16, 'square', 0.07, 110); },
     talk: function () { tone(660, 0.1, 'triangle', 0.07); setTimeout(function () { tone(880, 0.12, 'triangle', 0.07); }, 90); },
     horse: function () { tone(196, 0.22, 'triangle', 0.1, 294); },
+    boat: function () { arpeggio([392, 523, 659], 90); },
+    cast: function () { tone(980, 0.18, 'sine', 0.06, 420); },
+    fish: function () { arpeggio([659, 880, 1174, 1568], 70); },
     hurt: function () { tone(300, 0.2, 'square', 0.06, 150); },
     festival: function () { arpeggio([523, 659, 784, 1046, 784, 1046, 1318], 130); }
   };

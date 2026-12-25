@@ -1,5 +1,5 @@
 // Sunfall Vale — character and landmark sprites, all Canvas-drawn.
-// The hero Wren is big in frame: teal cloak, orange scarf, lantern staff.
+// The hero Wren is big in frame (1.38x): teal cloak, orange scarf, lantern staff.
 'use strict';
 function longShadow(ctx, x, y, w) {
   ctx.fillStyle = 'rgba(34,54,26,0.34)';
@@ -10,8 +10,8 @@ function longShadow(ctx, x, y, w) {
 function drawHero(ctx, x, y, dir, moving, t, swing, riding) {
   var bob = moving ? Math.abs(Math.sin(t * 11)) * 5 : Math.sin(t * 2.2) * 1.6;
   var baseY = y - bob;
-  longShadow(ctx, x, y + 6, 34);
-  ctx.save(); ctx.translate(x, baseY); ctx.scale(dir, 1);
+  longShadow(ctx, x, y + 6, 46);
+  ctx.save(); ctx.translate(x, baseY); ctx.scale(dir * 1.38, 1.38);
   // Legs (hidden when riding).
   if (!riding) {
     var step = moving ? Math.sin(t * 11) * 13 : 0;
@@ -84,8 +84,8 @@ function drawHero(ctx, x, y, dir, moving, t, swing, riding) {
 }
 function drawHorse(ctx, x, y, dir, moving, t, grazing) {
   var bob = moving ? Math.abs(Math.sin(t * 13)) * 4 : 0;
-  longShadow(ctx, x, y + 8, 62);
-  ctx.save(); ctx.translate(x, y - bob); ctx.scale(dir, 1);
+  longShadow(ctx, x, y + 8, 74);
+  ctx.save(); ctx.translate(x, y - bob); ctx.scale(dir * 1.2, 1.2);
   var gallop = moving ? Math.sin(t * 13) * 20 : 0;
   ctx.strokeStyle = '#7a4a2b'; ctx.lineWidth = 11; ctx.lineCap = 'round';
   [[-38, gallop], [-26, -gallop], [34, -gallop], [46, gallop]].forEach(function (leg) {
@@ -118,9 +118,9 @@ function drawHorse(ctx, x, y, dir, moving, t, grazing) {
   ctx.restore();
 }
 function drawNpc(ctx, npc, x, y, t, showPlate) {
-  longShadow(ctx, x, y + 4, 24);
+  longShadow(ctx, x, y + 4, 30);
   var bob = Math.sin(t * 2.4 + npc.phase) * 2;
-  ctx.save(); ctx.translate(x, y - bob);
+  ctx.save(); ctx.translate(x, y - bob); ctx.scale(1.22, 1.22);
   ctx.fillStyle = npc.hue;
   ctx.beginPath(); ctx.moveTo(-15, 0); ctx.quadraticCurveTo(-18, -44, -8, -56);
   ctx.lineTo(10, -56); ctx.quadraticCurveTo(18, -40, 15, 0); ctx.closePath(); ctx.fill();
@@ -130,7 +130,7 @@ function drawNpc(ctx, npc, x, y, t, showPlate) {
   ctx.beginPath(); ctx.arc(-4, -65, 2, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(6, -65, 2, 0, 7); ctx.fill();
   ctx.restore();
-  if (showPlate !== false) namePlate(ctx, npc.name, x, y - 96, '#ffffff');
+  if (showPlate !== false) namePlate(ctx, npc.name, x, y - 112, '#ffffff');
 }
 // Name plates register their rect each frame and step aside (up,
 // then down) instead of overlapping each other or the HUD panels.
@@ -156,7 +156,7 @@ function drawPlates(ctx) {
   PLATE_QUEUE.forEach(function (pl) {
     var w = ctx.measureText(pl.text).width + 18, h = 23;
     var px = Math.max(w / 2 + 6, Math.min(VIEW_W - w / 2 - 6, pl.x));
-    var offsets = [0, -29, -58, 29, -87, 58, -116];
+    var offsets = [0, -29, -58, 29, -87, 58, 87, -116, 116];
     var py = pl.y;
     for (var i = 0; i < offsets.length; i++) {
       py = Math.max(24, pl.y + offsets[i]);

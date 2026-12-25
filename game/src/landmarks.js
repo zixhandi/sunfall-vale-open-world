@@ -19,6 +19,12 @@ function drawDecor(ctx, d, x, y) {
     ctx.beginPath(); ctx.arc(x, y - 48 * d.s, 30 * d.s, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(x - 22 * d.s, y - 34 * d.s, 20 * d.s, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(x + 22 * d.s, y - 34 * d.s, 20 * d.s, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(24,84,40,0.55)'; ctx.lineWidth = 3 * d.s;
+    ctx.beginPath(); ctx.arc(x, y - 48 * d.s, 30 * d.s, 0.4, 2.6); ctx.stroke();
+    ctx.fillStyle = 'rgba(190,255,170,0.5)';
+    [[-14, -62], [4, -70], [16, -56]].forEach(function (hl) {
+      ctx.beginPath(); ctx.arc(x + hl[0] * d.s, y + hl[1] * d.s, 6.5 * d.s, 0, 7); ctx.fill();
+    });
     ctx.fillStyle = '#ff5a5a';
     for (var a = 0; a < 5; a++) { ctx.beginPath(); ctx.arc(x + Math.sin(a * 2.4 + d.r * 9) * 22 * d.s, y - (36 + (a % 3) * 12) * d.s, 3.4 * d.s, 0, 7); ctx.fill(); }
   } else if (d.kind === 'cactus') {
@@ -269,7 +275,7 @@ function drawLandmark(ctx, state, l, x, y) {
     ctx.fillRect(x - 250, y + 92, 130, 16);
     for (var dI = 0; dI < 4; dI++) ctx.fillRect(x - 244 + dI * 34, y + 104, 8, 22);
   }
-  if (Math.hypot(l.x - state.player.x, l.y - state.player.y) < 700 && x > -50 && x < VIEW_W + 50) {
+  if (Math.hypot(l.x - state.player.x, l.y - state.player.y) < 560 && x > -50 && x < VIEW_W + 50) {
     namePlate(ctx, l.name, x, y - (l.kind === 'castle' ? 272 : l.kind === 'lighthouse' ? 312 : l.kind === 'spire' ? 330 : l.kind === 'windmill' ? 238 : 150), '#ffe9a8');
   }
 }
